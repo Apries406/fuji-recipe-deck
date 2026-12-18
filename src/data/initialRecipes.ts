@@ -1,6 +1,11 @@
 import type { FujiRecipe } from '@/types/recipe';
 
 /**
+ * 拼接带 Vite BASE_URL 前缀的内置样片路径，兼容本地根路径与 GitHub Pages 子路径部署
+ */
+const withBase = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+
+/**
  * 内置初始富士预设列表
  * 完整收录用户首批提供的四套胶片配方与两张实拍样片
  */
@@ -11,7 +16,7 @@ export const INITIAL_RECIPES: FujiRecipe[] = [
     name: '圣诞暖调暗影胶片',
     subtitle: '高饱和经典负片 · 浓郁红绿与柔和高光氛围',
     tags: ['复古氛围', '圣诞夜景', '浓郁色彩', '室内暖光'],
-    sampleImage: '/samples/preset-christmas-nc.jpg',
+    sampleImage: withBase('samples/preset-christmas-nc.jpg'),
     sampleCaption: '首套预设实拍样片 · 暖光圣诞布景与暗绿松枝直出质感',
     gearNote: 'M 档手动控光，建议配合大光圈镜头营造焦外光斑',
     notes:
@@ -83,7 +88,7 @@ export const INITIAL_RECIPES: FujiRecipe[] = [
     name: '🌛 清透冷白皮',
     subtitle: '谁用谁是韩国女团 · 经典正片通透人像',
     tags: ['人像', '冷白皮', '韩系清透', 'A档省心'],
-    sampleImage: '/samples/preset-cool-fair-cc.jpg',
+    sampleImage: withBase('samples/preset-cool-fair-cc.jpg'),
     sampleCaption: 'FUJIFILM X-M5 + AF 25mm f/1.7 XF 实拍冷白皮通透人像',
     gearNote: 'A 档光圈优先直出 · 适合窗边散射光与浅色系人像',
     notes:

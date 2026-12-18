@@ -5,6 +5,17 @@ import type { FujiRecipe, FujiRecipeSettings } from '@/types/recipe';
 const STORAGE_KEY = 'fuji-recipe-deck:v1:recipes';
 
 /**
+ * 规范化样片路径：兼容旧版缓存的 /samples/... 绝对路径在 GitHub Pages 子路径下的访问
+ */
+function normalizeSamplePath(sampleImage: string | null): string | null {
+  if (!sampleImage) return null;
+  if (sampleImage.startsWith('/samples/')) {
+    return `${import.meta.env.BASE_URL}${sampleImage.slice(1)}`;
+  }
+  return sampleImage;
+}
+
+/**
  * 从 localStorage 安全恢复预设列表；若首次打开或数据损坏则回退到内置初始预设
  */
 function loadInitialRecipes(): FujiRecipe[] {
@@ -13,7 +24,10 @@ function loadInitialRecipes(): FujiRecipe[] {
     if (!raw) return INITIAL_RECIPES;
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed) || parsed.length === 0) return INITIAL_RECIPES;
-    return parsed as FujiRecipe[];
+    return (parsed as FujiRecipe[]).map((item) => ({
+      ...item,
+      sampleImage: normalizeSamplePath(item.sampleImage),
+    }));
   } catch {
     return INITIAL_RECIPES;
   }
