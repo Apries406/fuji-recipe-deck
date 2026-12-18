@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --deck-bg: #0d0e10;
+    --deck-surface: #141619;
+    --deck-elevated: #1b1e23;
+    --deck-border: rgba(255, 255, 255, 0.08);
+    --deck-border-strong: rgba(255, 255, 255, 0.16);
+    --deck-text: #f2f0ea;
+    --deck-muted: #9398a3;
+    --deck-subtle: #646a75;
+    --fuji-green: #00a870;
+    --fuji-amber: #e86a33;
+  }
+
+  [data-theme="light"] {
+    --deck-bg: #f3f1eb;
+    --deck-surface: #fbfaf7;
+    --deck-elevated: #efede6;
+    --deck-border: rgba(20, 22, 25, 0.09);
+    --deck-border-strong: rgba(20, 22, 25, 0.18);
+    --deck-text: #16181c;
+    --deck-muted: #5b606b;
+    --deck-subtle: #868b96;
+    --fuji-green: #008a5b;
+    --fuji-amber: #d45621;
+  }
+
+  body {
+    background-color: var(--deck-bg);
+    color: var(--deck-text);
+    font-family:
+      "Inter",
+      -apple-system,
+      BlinkMacSystemFont,
+      "PingFang SC",
+      "Hiragino Sans GB",
+      "Microsoft YaHei",
+      sans-serif;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+}
+
+/* 等宽数字排版，让相机参数像 LCD 机身屏一样整齐对齐 */
+.font-mono-tabular {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 暗房灯箱点阵背景 */
+.bg-light-table {
+  background-image: radial-gradient(circle at 1px 1px, var(--deck-border) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* 胶片边缘齿孔条装饰 */
+.film-sprockets {
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0px,
+    transparent 10px,
+    var(--deck-border-strong) 10px,
+    var(--deck-border-strong) 22px,
+    transparent 22px,
+    transparent 34px
+  );
+}
+
+/* 自定义低调滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--deck-border-strong);
+  border-radius: 999px;
+}
