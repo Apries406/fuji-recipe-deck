@@ -45,13 +45,13 @@ export function LightboxModal({ recipe, onClose }: LightboxModalProps) {
         role="dialog"
         aria-modal="true"
         aria-label={`${recipe.name} 样片全屏预览`}
-        className="flex max-h-[88vh] max-w-5xl flex-col items-center overflow-hidden rounded-2xl border border-white/15 bg-[#101214]"
+        className="flex max-h-[88dvh] max-w-5xl flex-col items-center overflow-hidden rounded-2xl border border-white/15 bg-[#101214]"
         onClick={(e) => e.stopPropagation()}
       >
         <img
           src={recipe.sampleImage}
           alt={recipe.name}
-          className="max-h-[74vh] w-auto object-contain"
+          className="max-h-[70dvh] w-auto object-contain"
         />
 
         <div className="flex w-full flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-3 text-xs text-white/90">

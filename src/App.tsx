@@ -62,11 +62,27 @@ export default function App() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // 同步文档主题属性
+  // 同步文档主题属性与移动端浏览器状态栏 theme-color
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'light' ? '#f3f1eb' : '#0d0e10');
+    }
   }, [theme]);
+
+  // 弹窗或移动端底部复刻抽屉打开时锁定背后页面滚动，避免穿透误滑
+  const hasModalOpen =
+    mobileInspectorOpen || formModalState.open || compareOpen || Boolean(lightboxRecipe);
+  useEffect(() => {
+    if (!hasModalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [hasModalOpen]);
 
   /** 弹出底部轻提示（2.4 秒后自动淡出） */
   const showToast = (msg: string) => {
@@ -109,7 +125,7 @@ export default function App() {
     });
   }, [recipes, selectedSim, onlyFavorites, deferredQuery]);
 
-  // 确保当前激活预设始终有效
+  // 确保当前激活预设始终有效，并计算在当前筛选列表中的索引以便手机端上一套/下一套快速翻页
   const activeRecipe = useMemo(() => {
     return (
       recipes.find((item) => item.id === activeRecipeId) ??
@@ -118,6 +134,18 @@ export default function App() {
       null
     );
   }, [recipes, filteredRecipes, activeRecipeId]);
+
+  const navList = filteredRecipes.length > 0 ? filteredRecipes : recipes;
+  const activeNavIndex = activeRecipe
+    ? navList.findIndex((item) => item.id === activeRecipe.id)
+    : -1;
+
+  const handleStepRecipe = (delta: -1 | 1) => {
+    if (navList.length <= 1 || activeNavIndex < 0) return;
+    const nextIndex = (activeNavIndex + delta + navList.length) % navList.length;
+    const nextItem = navList[nextIndex];
+    if (nextItem) setActiveRecipeId(nextItem.id);
+  };
 
   /** 一键复制纯文本富士参数 */
   const handleCopyRecipeText = async (recipe: FujiRecipe) => {
@@ -179,7 +207,7 @@ export default function App() {
   };
 
   return (
-    <div className="bg-light-table flex min-h-screen flex-col">
+    <div className="bg-light-table flex min-h-[100dvh] flex-col">
       <HeaderBar
         totalCount={recipes.length}
         compareCount={compareIds.length}
@@ -195,7 +223,7 @@ export default function App() {
         onResetBuiltins={handleResetBuiltins}
       />
 
-      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-5 px-4 py-5 sm:px-6">
+      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 px-3.5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:gap-5 sm:px-6 sm:py-5">
         {storageWarning && (
           <div className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-300">
             <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -290,19 +318,24 @@ export default function App() {
         </div>
       </main>
 
-      {/* 窄屏 / 平板端详情弹窗抽屉 */}
+      {/* 手机 / 平板端全屏底部 Sheet 复刻抽屉 */}
       {mobileInspectorOpen && activeRecipe && (
         <div
-          className="fixed inset-0 z-40 flex items-end justify-center bg-black/70 p-2 backdrop-blur-xs sm:items-center sm:p-4 xl:hidden"
+          className="fixed inset-0 z-40 flex items-end justify-center bg-black/75 backdrop-blur-xs sm:items-center sm:p-4 xl:hidden"
           onClick={() => setMobileInspectorOpen(false)}
         >
           <div
-            className="max-h-[92vh] w-full max-w-xl overflow-y-auto"
+            className="flex w-full justify-center sm:max-w-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <RecipeInspector
               recipe={activeRecipe}
               isCopied={copiedId === activeRecipe.id}
+              isMobileSheet
+              currentIndex={activeNavIndex >= 0 ? activeNavIndex : undefined}
+              totalCount={navList.length}
+              onPrevRecipe={() => handleStepRecipe(-1)}
+              onNextRecipe={() => handleStepRecipe(1)}
               onClose={() => setMobileInspectorOpen(false)}
               onCopyText={() => handleCopyRecipeText(activeRecipe)}
               onEdit={() => setFormModalState({ open: true, editing: activeRecipe })}
@@ -353,9 +386,9 @@ export default function App() {
         <LightboxModal recipe={lightboxRecipe} onClose={() => setLightboxRecipe(null)} />
       )}
 
-      {/* 底部全局 Toast 轻提示 */}
+      {/* 底部全局 Toast 轻提示（避让底部安全区） */}
       {toastMessage && (
-        <div className="pointer-events-none fixed right-1/2 bottom-6 z-50 translate-x-1/2 rounded-full border border-[var(--fuji-green)]/45 bg-[#121518]/95 px-4 py-2 text-xs font-medium text-[#f2f0ea] shadow-xl backdrop-blur-md">
+        <div className="pointer-events-none fixed right-1/2 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-50 w-max max-w-[90vw] translate-x-1/2 rounded-full border border-[var(--fuji-green)]/45 bg-[#121518]/95 px-4 py-2 text-center text-xs font-medium text-[#f2f0ea] shadow-xl backdrop-blur-md">
           {toastMessage}
         </div>
       )}

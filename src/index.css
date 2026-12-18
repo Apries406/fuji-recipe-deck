@@ -27,9 +27,19 @@
     --fuji-amber: #d45621;
   }
 
+  html {
+    /* 消除移动端点击时的灰色/蓝色原生高亮闪烁 */
+    -webkit-tap-highlight-color: transparent;
+    /* 横屏时禁止浏览器自动放大字号破坏排版 */
+    -webkit-text-size-adjust: 100%;
+    /* 防止页面顶部橡皮筋下拉刷新劫持内部滚动和抽屉 */
+    overscroll-behavior: none;
+  }
+
   body {
     background-color: var(--deck-bg);
     color: var(--deck-text);
+    overscroll-behavior: none;
     font-family:
       "Inter",
       -apple-system,
@@ -39,6 +49,25 @@
       "Microsoft YaHei",
       sans-serif;
     transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  /* 交互控件移除 300ms 双击延迟与长按误选文字，同时保持正文与参数内容可选中复制 */
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* 触屏设备输入框最小 16px，避免 iOS Safari 聚焦输入时自动缩放页面 */
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
   }
 }
 
@@ -65,6 +94,36 @@
     transparent 22px,
     transparent 34px
   );
+}
+
+/* 内部滚动容器阻止滚动穿透到背后页面 */
+.scroll-contain {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 隐藏横向滚动条（用于手机端胶囊筛选条） */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 安全区适配（刘海屏、灵动岛、底部 Home Indicator） */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* 仅在支持真实悬停的精确指针设备上触发卡片上浮，防止手机点击后残留 hover 态 */
+@media (hover: hover) and (pointer: fine) {
+  .card-hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
 }
 
 /* 自定义低调滚动条 */

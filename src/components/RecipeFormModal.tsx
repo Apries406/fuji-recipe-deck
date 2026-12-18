@@ -144,7 +144,7 @@ export function RecipeFormModal({ editingRecipe, onClose, onSave }: RecipeFormMo
         role="dialog"
         aria-modal="true"
         aria-label={editingRecipe ? '编辑富士预设' : '录入新的富士胶片预设'}
-        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[var(--deck-border-strong)] bg-[var(--deck-surface)] shadow-2xl"
+        className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[var(--deck-border-strong)] bg-[var(--deck-surface)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 弹窗头部 */}
@@ -169,7 +169,7 @@ export function RecipeFormModal({ editingRecipe, onClose, onSave }: RecipeFormMo
 
         {/* 表单内容区 */}
         <form action={formAction} className="flex flex-1 flex-col overflow-hidden">
-          <div className="flex-1 space-y-5 overflow-y-auto p-5">
+          <div className="scroll-contain flex-1 space-y-5 overflow-y-auto p-4 sm:p-5">
             {/* 一键粘贴文本智能解析模块 */}
             {!editingRecipe && (
               <div className="rounded-xl border border-[var(--fuji-green)]/30 bg-[var(--fuji-green)]/5 p-3.5">
@@ -554,7 +554,7 @@ export function RecipeFormModal({ editingRecipe, onClose, onSave }: RecipeFormMo
           </div>
 
           {/* 底部提交栏 */}
-          <div className="flex items-center justify-end gap-2 border-t border-[var(--deck-border)] bg-[var(--deck-elevated)] px-5 py-3.5">
+          <div className="flex items-center justify-end gap-2 border-t border-[var(--deck-border)] bg-[var(--deck-elevated)] px-5 pt-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))]">
             <button
               type="button"
               onClick={onClose}

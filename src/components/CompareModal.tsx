@@ -98,7 +98,7 @@ export function CompareModal({ recipes, initialCompareIds, onClose }: CompareMod
         role="dialog"
         aria-modal="true"
         aria-label="预设参数 Diff 对比台"
-        className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--deck-border-strong)] bg-[var(--deck-surface)] shadow-2xl"
+        className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--deck-border-strong)] bg-[var(--deck-surface)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 头部 */}
@@ -122,7 +122,7 @@ export function CompareModal({ recipes, initialCompareIds, onClose }: CompareMod
         </div>
 
         {/* 内容滚动区 */}
-        <div className="flex-1 space-y-4 overflow-y-auto p-5">
+        <div className="scroll-contain flex-1 space-y-4 overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:p-5">
           {/* 选择对比双槽 */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {[

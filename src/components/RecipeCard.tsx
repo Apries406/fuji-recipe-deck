@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { FILM_SIMULATIONS, type FujiRecipe } from '@/types/recipe';
 import { formatSignedValue, formatToneCurve, formatWbShift } from '@/utils/recipeFormatter';
-import { Check, Copy, Expand, GitCompareArrows, Star } from 'lucide-react';
+import { Check, ChevronRight, Copy, Expand, GitCompareArrows, Star } from 'lucide-react';
 import { FilmCanisterCover } from './FilmCanisterCover';
 
 interface RecipeCardProps {
@@ -13,7 +13,7 @@ interface RecipeCardProps {
   isInCompare: boolean;
   /** 是否刚完成复制（用于显示“已复制”短暂反馈） */
   isCopied: boolean;
-  /** 选中此卡片查看 Q 菜单详情 */
+  /** 选中此卡片查看全部复刻参数 */
   onSelect: () => void;
   /** 切换收藏 */
   onToggleFavorite: () => void;
@@ -29,7 +29,7 @@ interface RecipeCardProps {
 
 /**
  * 胶片灯箱预设卡片组件
- * 以相纸样片与相机 LCD 核心四参为核心信息层级，支持单手快速操作
+ * 适配手机端单手触控：点击卡片瞬间弹出“样片 + 全部可打勾复刻参数”，无点击残留 hover 闪烁
  */
 export function RecipeCard({
   recipe,
@@ -56,10 +56,10 @@ export function RecipeCard({
   return (
     <article
       onClick={onSelect}
-      className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-[var(--deck-surface)] transition-all duration-200 cursor-pointer ${
+      className={`card-hover-lift group relative flex flex-col overflow-hidden rounded-2xl border bg-[var(--deck-surface)] transition duration-150 active:scale-[0.985] cursor-pointer ${
         isSelected
           ? 'border-[var(--fuji-green)] ring-1 ring-[var(--fuji-green)]/50 shadow-lg shadow-black/25'
-          : 'border-[var(--deck-border)] hover:border-[var(--deck-border-strong)] hover:-translate-y-0.5 hover:shadow-md hover:shadow-black/20'
+          : 'border-[var(--deck-border)] hover:border-[var(--deck-border-strong)]'
       }`}
     >
       {/* 隐藏的本地样片上传控件 */}
@@ -79,19 +79,18 @@ export function RecipeCard({
               src={recipe.sampleImage}
               alt={`${recipe.name} 样片`}
               loading="lazy"
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+              className="h-full w-full object-cover transition duration-500 sm:group-hover:scale-[1.03]"
             />
-            {/* 底部暗角渐变确保徽章清晰可读 */}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
 
-            {/* 悬浮大图按钮 */}
+            {/* 看大图按钮：手机端常显低干扰图标，桌面端悬浮渐显 */}
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onOpenLightbox();
               }}
-              className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-lg bg-black/60 px-2 py-1 text-[11px] font-medium text-white opacity-0 backdrop-blur-sm transition group-hover:opacity-100 hover:bg-black/80 cursor-pointer"
+              className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-lg bg-black/60 px-2.5 py-1.5 text-[11px] font-medium text-white backdrop-blur-sm transition active:scale-95 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-black/80 cursor-pointer"
               title="查看大图样片"
             >
               <Expand className="h-3 w-3" />
@@ -124,22 +123,24 @@ export function RecipeCard({
           )}
         </div>
 
-        {/* 右上角快捷收藏 */}
+        {/* 右上角快捷收藏（增大触控热区到 34×34px） */}
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onToggleFavorite();
           }}
-          className="absolute top-2.5 right-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition hover:bg-black/80 cursor-pointer"
+          className="absolute top-2 right-2 inline-flex h-8.5 w-8.5 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition active:scale-90 hover:bg-black/80 cursor-pointer"
           aria-label={recipe.favorite ? '取消收藏' : '收藏预设'}
         >
-          <Star className={`h-3.5 w-3.5 ${recipe.favorite ? 'fill-amber-400 text-amber-400' : 'text-white/80'}`} />
+          <Star
+            className={`h-4 w-4 ${recipe.favorite ? 'fill-amber-400 text-amber-400' : 'text-white/85'}`}
+          />
         </button>
       </div>
 
       {/* 下半部分：标题、核心参数 LCD 速览与快捷按钮 */}
-      <div className="flex flex-1 flex-col justify-between p-4">
+      <div className="flex flex-1 flex-col justify-between p-3.5 sm:p-4">
         <div>
           <div className="flex items-start justify-between gap-2">
             <h2 className="line-clamp-1 text-base font-bold text-[var(--deck-text)]">
@@ -155,14 +156,16 @@ export function RecipeCard({
           )}
 
           {/* 4 格核心参数 LCD 速览条 */}
-          <div className="mt-3.5 grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--deck-border)] bg-[var(--deck-elevated)]/70 p-2 font-mono-tabular text-[11px]">
+          <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--deck-border)] bg-[var(--deck-elevated)]/70 p-2 font-mono-tabular text-[11px]">
             <div className="flex items-center justify-between rounded-md bg-[var(--deck-surface)]/80 px-2 py-1">
               <span className="text-[var(--deck-subtle)]">DR</span>
               <span className="font-semibold text-[var(--deck-text)]">{s.dynamicRange}</span>
             </div>
             <div className="flex items-center justify-between rounded-md bg-[var(--deck-surface)]/80 px-2 py-1">
               <span className="text-[var(--deck-subtle)]">色彩</span>
-              <span className="font-semibold text-[var(--deck-text)]">{formatSignedValue(s.color)}</span>
+              <span className="font-semibold text-[var(--deck-text)]">
+                {formatSignedValue(s.color)}
+              </span>
             </div>
             <div className="flex items-center justify-between rounded-md bg-[var(--deck-surface)]/80 px-2 py-1">
               <span className="text-[var(--deck-subtle)]">曲线</span>
@@ -184,16 +187,21 @@ export function RecipeCard({
 
           {/* 若该预设记录了曝光三要素，以高亮芯片展示 */}
           {s.exposureTriangle && (
-            <div className="mt-2.5 flex items-center gap-1.5 rounded-lg border border-[var(--fuji-amber)]/30 bg-[var(--fuji-amber)]/10 px-2.5 py-1 font-mono-tabular text-[11px] text-[var(--fuji-amber)]">
+            <div className="mt-2 flex items-center gap-1.5 rounded-lg border border-[var(--fuji-amber)]/30 bg-[var(--fuji-amber)]/10 px-2.5 py-1 font-mono-tabular text-[11px] text-[var(--fuji-amber)]">
               <span className="font-semibold">三要素</span>
               <span className="truncate">{s.exposureTriangle}</span>
             </div>
           )}
         </div>
 
-        {/* 底部标签与快捷工具 */}
-        <div className="mt-3.5 flex items-center justify-between border-t border-[var(--deck-border)] pt-3">
-          <div className="flex flex-wrap gap-1 overflow-hidden">
+        {/* 底部操作条：手机端突出“点开复刻全部参数”，同时保留复制与对比 */}
+        <div className="mt-3 flex items-center justify-between border-t border-[var(--deck-border)] pt-2.5">
+          <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-[var(--fuji-green)] xl:hidden">
+            <span>查看全部参数</span>
+            <ChevronRight className="h-3.5 w-3.5" />
+          </span>
+
+          <div className="hidden flex-wrap gap-1 overflow-hidden xl:flex">
             {recipe.tags.slice(0, 2).map((tag) => (
               <span
                 key={tag}
@@ -211,15 +219,15 @@ export function RecipeCard({
                 e.stopPropagation();
                 onToggleCompare();
               }}
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition cursor-pointer ${
+              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition active:scale-95 cursor-pointer ${
                 isInCompare
                   ? 'bg-[var(--fuji-amber)] text-white'
                   : 'text-[var(--deck-muted)] hover:bg-[var(--deck-elevated)] hover:text-[var(--deck-text)]'
               }`}
               title={isInCompare ? '移出对比' : '加入参数对比'}
             >
-              <GitCompareArrows className="h-3 w-3" />
-              <span>{isInCompare ? '已选对比' : '对比'}</span>
+              <GitCompareArrows className="h-3.5 w-3.5" />
+              <span>{isInCompare ? '已选' : '对比'}</span>
             </button>
 
             <button
@@ -228,17 +236,17 @@ export function RecipeCard({
                 e.stopPropagation();
                 onCopyText();
               }}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-[var(--deck-muted)] transition hover:bg-[var(--deck-elevated)] hover:text-[var(--deck-text)] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-[var(--deck-muted)] transition active:scale-95 hover:bg-[var(--deck-elevated)] hover:text-[var(--deck-text)] cursor-pointer"
               title="一键复制预设文本参数"
             >
               {isCopied ? (
                 <>
-                  <Check className="h-3 w-3 text-[var(--fuji-green)]" />
+                  <Check className="h-3.5 w-3.5 text-[var(--fuji-green)]" />
                   <span className="text-[var(--fuji-green)]">已复制</span>
                 </>
               ) : (
                 <>
-                  <Copy className="h-3 w-3" />
+                  <Copy className="h-3.5 w-3.5" />
                   <span>复制</span>
                 </>
               )}

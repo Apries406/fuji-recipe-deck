@@ -17,7 +17,7 @@ interface FilterToolbarProps {
 
 /**
  * 胶片模拟快速筛选与搜索工具栏
- * 只展示当前预设库中实际出现过的胶片模拟标签，保持视觉清爽不冗杂
+ * 手机端胶片模拟胶囊单行横向滑动，不占纵向空间；搜索框提供原生 search 键盘提示
  */
 export function FilterToolbar({
   recipes,
@@ -28,7 +28,6 @@ export function FilterToolbar({
   searchQuery,
   onSearchChange,
 }: FilterToolbarProps) {
-  // 统计每种胶片模拟在当前列表中的数量
   const simCounts = recipes.reduce<Partial<Record<FilmSimulationCode, number>>>((acc, item) => {
     const code = item.settings.filmSimulation;
     acc[code] = (acc[code] ?? 0) + 1;
@@ -38,19 +37,19 @@ export function FilterToolbar({
   const availableSims = Object.keys(simCounts) as FilmSimulationCode[];
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-[var(--deck-border)] bg-[var(--deck-surface)]/85 p-3.5 backdrop-blur-sm lg:flex-row lg:items-center lg:justify-between">
-      {/* 左侧胶片模拟拨盘式筛选胶囊 */}
-      <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-col gap-2.5 rounded-2xl border border-[var(--deck-border)] bg-[var(--deck-surface)]/85 p-3 backdrop-blur-sm sm:p-3.5 lg:flex-row lg:items-center lg:justify-between">
+      {/* 左侧胶片模拟拨盘式筛选胶囊（移动端支持单行顺滑横滑） */}
+      <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto sm:flex-wrap">
         <button
           type="button"
           onClick={() => onSelectSim('ALL')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition active:scale-95 cursor-pointer ${
             selectedSim === 'ALL'
               ? 'bg-[var(--deck-text)] text-[var(--deck-bg)] shadow-xs'
               : 'bg-[var(--deck-elevated)] text-[var(--deck-muted)] hover:text-[var(--deck-text)]'
           }`}
         >
-          <span>全部胶片</span>
+          <span>全部</span>
           <span className="font-mono-tabular text-[10px] opacity-75">{recipes.length}</span>
         </button>
 
@@ -62,7 +61,7 @@ export function FilterToolbar({
               key={code}
               type="button"
               onClick={() => onSelectSim(code)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition active:scale-95 cursor-pointer ${
                 active
                   ? 'border-transparent text-black shadow-xs'
                   : 'border-[var(--deck-border)] bg-[var(--deck-elevated)] text-[var(--deck-muted)] hover:border-[var(--deck-border-strong)] hover:text-[var(--deck-text)]'
@@ -83,7 +82,7 @@ export function FilterToolbar({
         <button
           type="button"
           onClick={onToggleOnlyFavorites}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition active:scale-95 cursor-pointer ${
             onlyFavorites
               ? 'border-amber-400/50 bg-amber-400/15 text-amber-400'
               : 'border-[var(--deck-border)] bg-[var(--deck-elevated)] text-[var(--deck-muted)] hover:text-[var(--deck-text)]'
@@ -98,17 +97,18 @@ export function FilterToolbar({
       <div className="relative w-full lg:w-72">
         <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--deck-subtle)]" />
         <input
-          type="text"
+          type="search"
+          enterKeyHint="search"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="搜索预设名、标签、NC、4700K..."
-          className="w-full rounded-lg border border-[var(--deck-border)] bg-[var(--deck-bg)] py-1.5 pr-8 pl-8.5 text-xs text-[var(--deck-text)] placeholder:text-[var(--deck-subtle)] focus:border-[var(--fuji-green)] focus:outline-none"
+          className="w-full rounded-lg border border-[var(--deck-border)] bg-[var(--deck-bg)] py-2 pr-8 pl-8.5 text-xs text-[var(--deck-text)] placeholder:text-[var(--deck-subtle)] focus:border-[var(--fuji-green)] focus:outline-none sm:py-1.5"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => onSearchChange('')}
-            className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[var(--deck-subtle)] hover:text-[var(--deck-text)] cursor-pointer"
+            className="absolute top-1/2 right-2.5 -translate-y-1/2 p-1 text-[var(--deck-subtle)] hover:text-[var(--deck-text)] cursor-pointer"
             aria-label="清空搜索"
           >
             <X className="h-3.5 w-3.5" />
